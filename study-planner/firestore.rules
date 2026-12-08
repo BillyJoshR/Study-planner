@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tasks/{taskId} {
+      // Tasks are private: only the owner can read, edit or delete them
+      allow read, update, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      // Signed-in users can create tasks that belong to themselves
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 2;
+    }
+  }
+}
